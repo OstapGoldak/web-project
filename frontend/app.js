@@ -6,6 +6,8 @@ let historyTimer = null;
 let adminTimer = null;
 let token = localStorage.getItem("token");
 
+const KIND_LABELS = { static: "постійний", container: "контейнер Docker", process: "процес" };
+
 const $ = (id) => document.getElementById(id);
 
 async function api(url, options = {}) {
@@ -235,19 +237,57 @@ async function loadAdmin() {
   $("admin-summary").textContent =
     `Користувачів: ${s.users}. Задач у БД: ${s.tasks_total} (${byStatus || "—"}). Максимум серверів: ${s.max_workers}`;
 
-  document.querySelector("#workers tbody").innerHTML = s.workers.map((w) => `
-    <tr>
-      <td>${w.url}</td>
-      <td>${w.dynamic ? "автозапуск" : "постійний"}</td>
-      <td>${w.alive ? "працює" : "недоступний"}</td>
-      <td>${w.active}</td><td>${w.queued}</td><td>${w.max_active}</td>
-    </tr>`).join("");
+  fillTable(
+    "#workers tbody",
+    s.workers.map((w) => [
+      w.url,
+      KIND_LABELS[w.kind] || "постійний",
+      w.alive ? "працює" : "недоступний",
+      w.active,
+      w.queued,
+      w.max_active,
+    ]),
+    6,
+    "Немає серверів"
+  );
 
-  document.querySelector("#active-tasks tbody").innerHTML = s.active_tasks.length
-    ? s.active_tasks.map((t) => `
-      <tr><td>${t.id}</td><td>${t.user}</td><td>${t.size}</td><td>${t.status}</td>
-      <td><progress value="${t.progress}" max="100"></progress> ${t.progress}%</td><td>${t.worker || "—"}</td></tr>`).join("")
-    : `<tr><td colspan="6">Немає активних задач</td></tr>`;
+  fillTable(
+    "#active-tasks tbody",
+    s.active_tasks.map((t) => [t.id, t.user, t.size, t.status, progressCell(t.progress), t.worker || "—"]),
+    6,
+    "Немає активних задач"
+  );
+}
+
+function progressCell(value) {
+  const box = document.createElement("span");
+  const bar = document.createElement("progress");
+  bar.max = 100;
+  bar.value = value;
+  box.append(bar, ` ${value}%`);
+  return box;
+}
+
+function fillTable(selector, rows, columns, emptyText) {
+  const tbody = document.querySelector(selector);
+  tbody.replaceChildren();
+  if (rows.length === 0) {
+    const td = document.createElement("td");
+    td.colSpan = columns;
+    td.textContent = emptyText;
+    tbody.appendChild(document.createElement("tr")).appendChild(td);
+    return;
+  }
+  for (const row of rows) {
+    const tr = document.createElement("tr");
+    for (const cell of row) {
+      const td = document.createElement("td");
+      if (cell instanceof Node) td.appendChild(cell);
+      else td.textContent = String(cell);
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
 }
 
 $("login").onclick = login;

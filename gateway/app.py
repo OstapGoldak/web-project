@@ -83,6 +83,8 @@ def get_admin(user: User = Depends(get_current_user)) -> User:
 
 @app.post("/register")
 def register(data: Credentials, db: Session = Depends(get_db)):
+    if data.username in ADMIN_USERNAMES:
+        raise HTTPException(400, "Цей логін зарезервований")
     if db.query(User).filter(User.username == data.username).first():
         raise HTTPException(400, "Такий логін уже існує")
     user = User(username=data.username, password_hash=hash_password(data.password))

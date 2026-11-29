@@ -36,7 +36,7 @@ def run_task(task_id: int):
     db = SessionLocal()
     try:
         task = db.get(Task, task_id)
-        if task is None or task.status == "cancelled":
+        if task is None or task.status != "queued":
             return
         task.status = "running"
         db.commit()

@@ -3,8 +3,9 @@ from datetime import datetime, timedelta, timezone
 
 import bcrypt
 import jwt
+import secrets
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key-for-university-project-2026")
+SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 ALGORITHM = "HS256"
 TOKEN_HOURS = 12
 

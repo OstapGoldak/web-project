@@ -235,6 +235,8 @@ def delete_task(task_id: int, user: User = Depends(get_current_user), db: Sessio
     task = db.get(Task, task_id)
     if not task or task.user_id != user.id:
         raise HTTPException(404, "Задачу не знайдено")
+    if task.status in ("queued", "running"):
+        raise HTTPException(400, "Спочатку скасуйте задачу")
     db.delete(task)
     db.commit()
     return {"deleted": task_id}

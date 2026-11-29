@@ -24,7 +24,7 @@ from contextlib import asynccontextmanager
 from gateway.cluster import cluster, MAX_WORKERS
 from sqlalchemy import func
 
-MAX_TASKS_PER_USER = 10
+MAX_TASKS_PER_USER = 15
 ADMIN_USERNAMES = {
     u.strip() for u in os.getenv("ADMIN_USERNAMES", "admin").split(",") if u.strip()
 }

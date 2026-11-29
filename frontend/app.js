@@ -41,11 +41,24 @@ function logout() {
   clearInterval(historyTimer);
   clearInterval(adminTimer);
   localStorage.removeItem("token");
-  localStorage.removeItem("username");
+    localStorage.removeItem("username");
+  eta = null;
+  resetView();
+  showAuth();
+}
+
+function resetView() {
+  $("n").value = 3;
+  $("matrix").replaceChildren();
+  $("error").textContent = "";
   $("current").textContent = "Немає активної задачі";
   $("bar").value = 0;
+  $("cancel").disabled = true;
   $("admin").hidden = true;
-  showAuth();
+  $("admin-summary").textContent = "";
+  for (const sel of ["#history tbody", "#workers tbody", "#active-tasks tbody"]) {
+    document.querySelector(sel).replaceChildren();
+  }
 }
 
 function authError(json) {
